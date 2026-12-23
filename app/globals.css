@@ -22,3 +22,19 @@
 @media(max-width:750px){.imdb-form .add-movie-fields{display:grid;grid-template-columns:1fr}.imdb-form .add-movie-fields button{height:auto}}
 
 .hero-movie-details .watch-link + .watch-link{margin-left:18px}.hero-poster.poster-link{width:auto}.hero-poster:hover .trailer-cue{opacity:1;transform:none}
+
+.movie-card-controls{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.edit-movie-button{border:1px solid var(--line);background:transparent;color:var(--ink);padding:4px 10px;font:700 12px var(--font-sans);cursor:pointer}
+.edit-movie-button:hover{border-color:var(--ink)}
+.edit-movie-button:disabled,.edit-movie-actions button:disabled{opacity:.55;cursor:wait}
+.edit-movie-dialog{width:min(520px,calc(100% - 32px));max-height:calc(100dvh - 32px);padding:clamp(20px,5vw,34px);border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.edit-movie-dialog::backdrop{background:rgba(27,25,23,.65)}
+.edit-movie-dialog h2{margin:0 0 22px;font:500 34px/1.1 var(--font-display)}
+.edit-movie-dialog fieldset{display:grid;gap:14px;margin:0;padding:0;border:0;min-width:0}
+.edit-movie-dialog label{display:grid;gap:5px;font-size:13px;font-weight:700}
+.edit-movie-dialog input{width:100%;min-width:0;border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 10px;font:inherit;font-size:16px;font-weight:400}
+.edit-movie-numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.edit-movie-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:24px}
+.edit-movie-actions button{border:1px solid var(--line);background:transparent;color:var(--ink);padding:10px 14px;font:700 13px var(--font-sans);cursor:pointer}
+.edit-movie-actions button[type=submit]{border-color:var(--red);background:var(--red);color:#fff}
+.edit-movie-dialog :focus-visible,.edit-movie-button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
