@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import type { Movie, MovieStatus } from "@/lib/types";
+import EditMovieDialog from "./edit-movie-dialog";
 
 const statusLabels: Record<MovieStatus, string> = {
   new: "New",
@@ -16,7 +17,17 @@ export default function AllMovies({ initialMovies }: { initialMovies: Movie[] })
   const [showWatched, setShowWatched] = useState(false);
   const [updating, setUpdating] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [editing, setEditing] = useState<Movie | null>(null);
   const visibleMovies = movies.filter(movie => showWatched || movie.status !== "watched");
+
+  function applyMovieUpdate(updated: Movie) {
+    setMovies(current => {
+      const next = current.map(movie => movie.id === updated.id ? updated : movie);
+      return current.some(movie => movie.id === updated.id && movie.title !== updated.title)
+        ? next.sort((a, b) => a.title.localeCompare(b.title))
+        : next;
+    });
+  }
 
   async function changeStatus(movie: Movie, status: MovieStatus) {
     if (status === movie.status) return;
@@ -30,7 +41,7 @@ export default function AllMovies({ initialMovies }: { initialMovies: Movie[] })
       });
       if (!response.ok) throw new Error("Status update failed");
       const result = await response.json();
-      setMovies(current => current.map(item => item.id === movie.id ? result.movie : item));
+      applyMovieUpdate(result.movie);
     } catch {
       setError(`Could not update ${movie.title}. Please try again.`);
     } finally {
@@ -59,12 +70,15 @@ export default function AllMovies({ initialMovies }: { initialMovies: Movie[] })
               <span className="trailer-cue"><span aria-hidden="true">↗</span> View on IMDb</span>
             </a>
             <div className="movie-meta">
-              <label className={`status-control ${movie.status}`}>
-                <span className="sr-only">Status for {movie.title}</span>
-                <select value={movie.status} disabled={updating === movie.id} onChange={event => changeStatus(movie, event.target.value as MovieStatus)}>
-                  {Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-                </select>
-              </label>
+              <div className="movie-card-controls">
+                <label className={`status-control ${movie.status}`}>
+                  <span className="sr-only">Status for {movie.title}</span>
+                  <select value={movie.status} disabled={updating !== null} onChange={event => changeStatus(movie, event.target.value as MovieStatus)}>
+                    {Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                  </select>
+                </label>
+                <button className="edit-movie-button" type="button" aria-label={`Edit ${movie.title}`} disabled={updating !== null} onClick={() => setEditing(movie)}>Edit</button>
+              </div>
               <h2>{movie.title}</h2>
               <p>{movie.categories.join(" · ")}</p>
               <div className="ratings"><span>IMDb <b>{movie.imdb_rating ?? "—"}</b></span><span>Metascore <b>{movie.metascore ?? "—"}</b></span><span>Runtime <b>{movie.duration ? `${movie.duration} min` : "—"}</b></span></div>
@@ -73,6 +87,7 @@ export default function AllMovies({ initialMovies }: { initialMovies: Movie[] })
           </article>
         ))}
       </div>
+      {editing && <EditMovieDialog movie={editing} onSave={applyMovieUpdate} onClose={() => setEditing(null)} />}
     </>
   );
 }

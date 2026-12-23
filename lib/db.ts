@@ -1,5 +1,5 @@
 import { neon } from "@neondatabase/serverless";
-import type { Movie, MovieStatus } from "./types";
+import type { Movie, MovieDetails, MovieStatus } from "./types";
 
 function db() {
   if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is not configured");
@@ -82,6 +82,14 @@ export async function getAllMovies() {
 
 export async function updateMovieStatus(id: string, status: MovieStatus) {
   const rows = await db()`UPDATE movies SET status = ${status} WHERE id = ${id}
+    RETURNING id::text, imdb_url, source_url, title, categories, poster_url, metascore, imdb_rating::float, duration, status`;
+  return rows[0] as Movie | undefined;
+}
+
+export async function updateMovieDetails(id: string, details: MovieDetails) {
+  const rows = await db()`UPDATE movies SET title = ${details.title}, categories = ${details.categories},
+    poster_url = ${details.poster_url}, source_url = ${details.source_url}, imdb_rating = ${details.imdb_rating},
+    metascore = ${details.metascore}, duration = ${details.duration} WHERE id = ${id}
     RETURNING id::text, imdb_url, source_url, title, categories, poster_url, metascore, imdb_rating::float, duration, status`;
   return rows[0] as Movie | undefined;
 }

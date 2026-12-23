@@ -12,3 +12,5 @@ export type Movie = {
   duration: number | null;
   status: MovieStatus;
 };
+
+export type MovieDetails = Pick<Movie, "title" | "categories" | "poster_url" | "source_url" | "imdb_rating" | "metascore" | "duration">;
